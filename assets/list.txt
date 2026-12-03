@@ -8,3 +8,18 @@ CAM-02-SRV-lvm3.zip		dataset being all compress together.
 checkdataset.ipynb		use to check the data if access or not.
 
 chart_1/chart_2/chart_3.html    the graph can see detail.
+
+
+## How to Use
+
+1. Download the MSR Cambridge traces from [SNIA](https://iotta.snia.org/traces/block-io/388).
+2. Extract `CAM-02-SRV-lvm3.csv` (decompress if needed) into the `tutorials/` folder.
+3. Install packages: `pip install pandas plotly`
+4. Run the scripts:
+
+```bash
+python tutorials/0_checkdataset.py
+python tutorials/1_drawthepicture.py
+python tutorials/2_ResponseTime-Investigation.py
+python tutorials/3_Storage-Access-Patterns.py
+```
