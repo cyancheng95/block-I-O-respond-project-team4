@@ -1,5 +1,8 @@
 # 磁碟 I/O 分析：MSR Cambridge Block I/O Traces
 
+網站首頁:
+https://cyancheng95.github.io/block-I-O-respond-project-team4/
+
 > 【待填】課程名稱、組員、指導老師
 
 ## 專案簡介
@@ -62,6 +65,14 @@ CSV **沒有標題列**，欄位順序如下：
 | `3_Storage-Access-Patterns.py` | 存取模式分析 | `chart_6`、`chart_7` |
 
 圖表存於 `assets/`，下載後以瀏覽器開啟。部分圖表使用抽樣資料。
+https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/chart_1.html
+https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/chart_2.html
+https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/chart_3.html
+https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/chart_4.html
+https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/chart_5.html
+https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/chart_6.html
+https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/chart_7.html
+
 
 ## 分析結果
 
