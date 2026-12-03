@@ -1,11 +1,14 @@
+from pathlib import Path
 import pandas as pd
 import plotly.express as px
 
-# 1. 定義欄位名稱
-cols = ['time', 'host', 'disk', 'Type', 'Offset', 'Size', 'resp_ms']
+DATA = Path(__file__).resolve().parent.parent / "data" / "CAM-02-SRV-lvm3.csv"
 
-# 2. 讀取資料檔案（如果是 Excel 檔用 read_excel，如果是 CSV 用 read_csv）
-df = pd.read_excel(r"檔案路徑名稱", header=None, names=cols)
+cols = ["Timestamp", "Hostname", "DiskNumber", "Type", "Offset", "Size", "ResponseTime"]
+df = pd.read_csv(DATA, names=cols)
+
+df["time"] = pd.to_datetime((df["Timestamp"] - 116444736000000000) // 10, unit="us")
+df["resp_ms"] = df["ResponseTime"] / 10_000
 
 # ==========================================
 # Task 3: 回應時間調查 (Response-time Investigation)
