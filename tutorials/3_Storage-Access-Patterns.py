@@ -1,11 +1,14 @@
+from pathlib import Path
 import pandas as pd
 import plotly.express as px
 
-# 1. 定義欄位名稱
-cols = ['time', 'host', 'disk', 'Type', 'Offset', 'Size', 'resp_ms']
+DATA = Path(__file__).resolve().parent.parent / "data" / "CAM-02-SRV-lvm3.csv"
 
-# 2. 讀取資料檔案（請將路徑修改為你的實際檔名與格式）
-df = pd.read_excel(r"你的檔案路徑\你的檔名.xlsx", header=None, names=cols)
+cols = ["Timestamp", "Hostname", "DiskNumber", "Type", "Offset", "Size", "ResponseTime"]
+df = pd.read_csv(DATA, names=cols)
+
+df["time"] = pd.to_datetime((df["Timestamp"] - 116444736000000000) // 10, unit="us")
+df["resp_ms"] = df["ResponseTime"] / 10_000
 # 若為純文字或 CSV 檔，請註解掉上面那行，改用下面這行：
 # df = pd.read_csv(r"你的檔案路徑\你的檔名.csv", names=cols, encoding='latin-1')
 
