@@ -3,3 +3,4 @@ data/raw/
 *.gz
 *.zst
 *.parquet
+*.csv
