@@ -67,7 +67,7 @@ CSV **沒有標題列**，欄位順序如下：
 圖表存於 `assets/`，下載後以瀏覽器開啟。部分圖表使用抽樣資料。
 
 
-https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/chartcollection.html
+https://cyancheng95.github.io/block-I-O-respond-project-team4/chartcollection.html
 
 
 ## 分析結果
