@@ -2,7 +2,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.express as px
 
-DATA = Path(__file__).resolve().parent.parent / "data" / "CAM-02-SRV-lvm3.csv"
+DATA = Path(__file__).resolve().parent / "CAM-02-SRV-lvm3.csv"
 
 cols = ["Timestamp", "Hostname", "DiskNumber", "Type", "Offset", "Size", "ResponseTime"]
 df = pd.read_csv(DATA, names=cols)
