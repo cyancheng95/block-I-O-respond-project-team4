@@ -2,14 +2,13 @@ from pathlib import Path
 import pandas as pd
 import plotly.express as px
 
-DATA = Path(__file__).resolve().parent.parent / "data" / "CAM-02-SRV-lvm3.csv"
+DATA = Path(__file__).resolve().parent / "CAM-02-SRV-lvm3.csv"
 
 cols = ["Timestamp", "Hostname", "DiskNumber", "Type", "Offset", "Size", "ResponseTime"]
 df = pd.read_csv(DATA, names=cols)
 
 df["time"] = pd.to_datetime((df["Timestamp"] - 116444736000000000) // 10, unit="us")
 df["resp_ms"] = df["ResponseTime"] / 10_000
-
 # ==========================================
 # Task 3: 回應時間調查 (Response-time Investigation)
 # ==========================================
