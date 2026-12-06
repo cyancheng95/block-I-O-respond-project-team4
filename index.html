@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disk I/O Analysis: MSR Cambridge Block I/O Traces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#3a3036;--mauve:#776871;--sage:#91A8A4;--aqua:#AFDEDC;--sky:#C4D7F2;--paper:#F0F7EE;--line:#C4D7F2;--mute:#6b6168}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.08rem/1.8 "Source Serif 4",Georgia,"Times New Roman","Noto Serif TC",serif;font-variant-numeric:lining-nums}
+h1,h2,h3,.num{font-family:"Playfair Display",Georgia,"Noto Serif TC",serif;font-variant-numeric:lining-nums}
+a{color:var(--mauve);font-weight:500}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,var(--mauve) 0%,var(--ink) 100%);color:var(--paper);padding:56px 0 64px;border-bottom:6px solid var(--aqua)}
+.eyebrow{font:600 .8rem "Source Serif 4",Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:var(--aqua);margin:0 0 14px}
+h1{font-size:clamp(2.2rem,5.5vw,3.6rem);line-height:1.1;margin:0 0 14px;font-weight:700}
+h1 span{color:var(--aqua)}
+.sub{font-size:1.15rem;max-width:640px;color:#e4ecee;margin:0 0 6px}
+.byline{font-size:.88rem;color:#d3dcde;margin:18px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:34px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px 18px}
+.stat .num{display:block;font-size:2.5rem;font-weight:700;line-height:1.1;color:var(--aqua)}
+.stat:nth-child(2) .num{color:#C4D7F2}
+.stat:nth-child(3) .num{color:#F0F7EE}
+.stat small{font-size:.82rem;color:#d5dee0}
+
+/* Nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(240,247,238,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;overflow-x:auto;padding:12px 22px}
+nav a{white-space:nowrap;text-decoration:none;font-size:.9rem;font-weight:600;color:var(--ink);padding:7px 15px;border-radius:999px;border:1.5px solid var(--line);background:#fff}
+nav a:hover{border-color:var(--mauve);color:var(--mauve)}
+nav a.on{background:var(--mauve);border-color:var(--mauve);color:var(--paper)}
+
+/* Content */
+main{padding:34px 0 20px}
+h2{font-size:2.1rem;line-height:1.2;margin:0 0 18px;font-weight:700;display:flex;align-items:center;gap:14px}
+h2 .n{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--mauve);color:#fff;font-size:1.3rem}
+h3{font-size:1.3rem;margin:30px 0 8px;color:var(--mauve);font-weight:700}
+p{margin:0 0 14px}
+li{margin-bottom:6px}
+code{background:#fff;border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:.88em;color:var(--mauve)}
+pre{background:var(--ink);color:var(--paper);padding:14px 16px;border-radius:10px;overflow-x:auto;font-size:.88rem;line-height:1.6}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:.93rem;margin:12px 0 18px;box-shadow:0 1px 0 var(--line)}
+th{background:var(--mauve);color:var(--paper);text-align:left;font-weight:600;font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line)}
+caption{caption-side:top;text-align:left;font-size:.85rem;color:var(--mute);padding:0 0 8px}
+figure{margin:24px 0;background:#fff;border:1px solid var(--line);border-top:5px solid var(--mauve);border-radius:14px;padding:14px}
+figure:nth-of-type(even){border-top-color:var(--sage)}
+iframe{width:100%;height:470px;border:0;border-radius:8px;background:#fff}
+figcaption{font-size:.85rem;color:var(--mute);margin-top:10px;line-height:1.55}
+figcaption b{color:var(--ink)}
+.note{background:#fff;border-left:5px solid var(--sage);padding:12px 18px;border-radius:0 10px 10px 0;margin:14px 0}
+.todo{background:var(--aqua);color:var(--ink);padding:1px 7px;border-radius:5px;font-weight:600;font-size:.92em}
+.rq{display:grid;gap:12px;margin:14px 0}
+.rq div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.rq b{display:inline-block;background:var(--mauve);color:#fff;border-radius:6px;padding:0 9px;margin-right:8px;font-size:.85rem}
+.big{font-size:1.2rem;color:var(--ink)}
+
+/* Pager + footer */
+.pager{display:flex;justify-content:space-between;gap:12px;margin:40px 0 0}
+.pager a{padding:11px 20px;border-radius:10px;background:var(--mauve);color:var(--paper);text-decoration:none;font-weight:600;font-size:.95rem}
+.pager a:hover{background:var(--ink)}
+footer{margin-top:50px;background:var(--ink);color:#d3dcde;font-size:.85rem;padding:26px 0;border-top:6px solid var(--aqua)}
+
+/* Page switching (falls back to one long page without JS) */
+.js main>section{display:none}
+.js main>section.active{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+main>section:not(:first-child){margin-top:48px}
+.js main>section:not(:first-child){margin-top:0}
+@media (max-width:600px){h2{font-size:1.6rem}h2 .n{width:38px;height:38px}iframe{height:380px}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap">
+<p class="eyebrow">Operating Systems · Final Project · Topic 3</p>
+<h1>Disk I/O <span>Workload Analysis</span></h1>
+<p class="sub">What a week of real enterprise storage traffic reveals about reads, writes, latency and access locality.</p>
+<p class="byline">Course: <span class="todo">[TODO] course name</span> · Instructor: <span class="todo">[TODO]</span> · Group <span class="todo">[TODO]</span><br>Members: <span class="todo">[TODO] names</span></p>
+<div class="stats">
+<div class="stat"><span class="num">2.24M</span><small>block I/O requests analysed</small></div>
+<div class="stat"><span class="num">94.8%</span><small>of requests are reads</small></div>
+<div class="stat"><span class="num">4 KiB</span><small>median request size</small></div>
+<div class="stat"><span class="num">18.1%</span><small>strictly sequential accesses</small></div>
+</div>
+</div>
+</header>
+
+<nav><div class="wrap">
+<a href="#intro">Introduction</a><a href="#dataset">Dataset</a><a href="#method">Methodology</a><a href="#results">Results</a><a href="#discussion">Discussion</a><a href="#conclusion">Conclusion</a><a href="#refs">References</a><a href="#contrib">Contributions</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="intro">
+<h2><span class="n">1</span>Introduction</h2>
+<p>Operating-system I/O management (page and buffer caching, request merging, scheduling and read-ahead) is shaped by the workload it serves: the read/write mix, request sizes and how scattered the accessed locations are. This project uses a public block-I/O trace from enterprise servers to measure one disk volume's read/write behaviour, response times and access locality, and to explain the observations with operating-system concepts.</p>
+<h3>Research questions</h3>
+<p class="note"><span class="todo">[TODO] Draft: the team should confirm or edit these.</span></p>
+<div class="rq">
+<div><b>RQ1</b>Do read and write response-time distributions differ? (median, p95, p99 and maximum)</div>
+<div><b>RQ2</b>Is there a clear relationship between request size and response time?</div>
+<div><b>RQ3</b>Is access mostly sequential or scattered, and do offset differences between consecutive requests show spatial locality?</div>
+</div>
+</section>
+
+<section id="dataset">
+<h2><span class="n">2</span>Dataset</h2>
+<h3>Source and scope</h3>
+<p>The data are the MSR Cambridge Block I/O Traces, collected by Microsoft Research Cambridge and distributed through the <a href="https://iotta.snia.org/traces/block-io/388">SNIA IOTTA Repository</a>. The full collection covers 13 servers and 36 volumes. The column format follows <a href="https://github.com/cacheMon/cache_dataset">cacheMon/cache_dataset</a>. This project uses a single trace file:</p>
+<div class="scroll"><table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>File</td><td><code>CAM-02-SRV-lvm3.csv</code> (host <code>proj</code>, disk 3)</td></tr>
+<tr><td>Requests</td><td>2,244,644</td></tr>
+<tr><td>Reads / writes</td><td>2,128,303 (94.82%) / 116,341 (5.18%)</td></tr>
+<tr><td>Time span</td><td>2007-02-22 17:00 to 2007-03-01 16:59 (UTC), about 7 days</td></tr>
+<tr><td>Request size</td><td>Median 4 KiB, mean about 9.7 KiB, maximum 512 KiB</td></tr>
+</table></div>
+<p>As required, the raw trace is not stored in this repository; download it from the source above.</p>
+<h3>Data dictionary</h3>
+<p>The CSV has no header row. Columns appear in this order (full table: <a href="assets/MSR_欄位單位對照表.xlsx">unit reference spreadsheet</a>):</p>
+<div class="scroll"><table>
+<tr><th>Field</th><th>Meaning</th><th>Original unit</th><th>Converted to</th></tr>
+<tr><td>Timestamp</td><td>Time the I/O was issued</td><td>Windows filetime (100 ns since 1601-01-01)</td><td>datetime (UTC)</td></tr>
+<tr><td>Hostname</td><td>Host name</td><td>text</td><td>–</td></tr>
+<tr><td>DiskNumber</td><td>Logical disk number</td><td>integer</td><td>–</td></tr>
+<tr><td>Type</td><td>Read or Write</td><td>text</td><td>–</td></tr>
+<tr><td>Offset</td><td>Starting position</td><td>bytes</td><td>–</td></tr>
+<tr><td>Size</td><td>Transfer size</td><td>bytes</td><td>–</td></tr>
+<tr><td>ResponseTime</td><td>I/O completion time</td><td>100 ns</td><td>ms (divide by 10,000)</td></tr>
+</table></div>
+<h3>Preprocessing</h3>
+<ul>
+<li>Loaded with pandas, assigning the column names manually.</li>
+<li>Time: <code>(Timestamp − 116444736000000000) // 10</code> gives microseconds, converted to a UTC datetime.</li>
+<li>Response time: <code>ResponseTime / 10,000</code> gives milliseconds.</li>
+<li>To keep the HTML charts small, some figures use samples (stated in each caption). The summary tables use all data.</li>
+</ul>
+</section>
+
+<section id="method">
+<h2><span class="n">3</span>Methodology</h2>
+<ol>
+<li><b>Data check</b> (<code>0_checkdataset.py</code>): row count, read/write counts, time range, basic statistics of size and latency.</li>
+<li><b>Read/write workload</b> (<code>1_drawthepicture.py</code>): read/write ratio, request-size distribution, response-time series.</li>
+<li><b>Response-time investigation</b> (<code>2_ResponseTime-Investigation.py</code>): median, mean, p95, p99 and maximum grouped by read/write, plus a box plot and a size-versus-latency scatter plot. Medians and high percentiles are used because the latency distribution has a long tail that inflates the mean.</li>
+<li><b>Access patterns</b> (<code>3_Storage-Access-Patterns.py</code>): requests are sorted by time and the absolute offset difference between consecutive requests is computed. A request is counted as strictly sequential when its offset equals the previous request's offset plus its size.</li>
+</ol>
+<p>Tools: Python 3.11, pandas, Plotly. Charts are interactive HTML.</p>
+</section>
+
+<section id="results">
+<h2><span class="n">4</span>Results</h2>
+
+<h3>4.1 Read/write workload</h3>
+<figure>
+<iframe src="assets/chart_1.html" title="Figure 1 read write ratio" loading="lazy"></iframe>
+<figcaption><b>Figure 1.</b> Number of read and write requests (all 2,244,644 requests). Reads make up 94.82%, writes 5.18%: this volume is read-dominated.</figcaption>
+</figure>
+<figure>
+<iframe src="assets/chart_2.html" title="Figure 2 request size distribution" loading="lazy"></iframe>
+<figcaption><b>Figure 2.</b> Request-size distribution (bytes; sample of up to 100,000 requests). The median is 4 KiB and the maximum 512 KiB; most requests are small.</figcaption>
+</figure>
+<figure>
+<iframe src="assets/chart_3.html" title="Figure 3 response time series" loading="lazy"></iframe>
+<figcaption><b>Figure 3.</b> Response time over time (ms; only the earliest 1,000 requests). This covers a short window at the start of the trace and does not represent the whole week.</figcaption>
+</figure>
+
+<h3>4.2 Response time</h3>
+<div class="scroll"><table>
+<caption><b>Table 1.</b> Read and write response times in ms (all data).</caption>
+<tr><th>Type</th><th>Median</th><th>Mean</th><th>p95</th><th>p99</th><th>Max</th></tr>
+<tr><td>Read</td><td>0.106</td><td>0.484</td><td>1.309</td><td>9.374</td><td>175.374</td></tr>
+<tr><td>Write</td><td>0.194</td><td>0.582</td><td>4.570</td><td>6.059</td><td>7.542</td></tr>
+</table></div>
+<p>Reads have a lower median and p95 than writes, but a higher p99 and maximum, so a small number of reads suffer very long tail latency. The slowest write took only 7.542 ms.</p>
+<figure>
+<iframe src="assets/chart_4.html" title="Figure 4 latency box plot" loading="lazy"></iframe>
+<figcaption><b>Figure 4.</b> Read vs. write response-time box plot (ms, log-scale axis, sample of 100,000 requests).</figcaption>
+</figure>
+<figure>
+<iframe src="assets/chart_5.html" title="Figure 5 size vs response time" loading="lazy"></iframe>
+<figcaption><b>Figure 5.</b> Request size (bytes) versus response time (ms), sample of 5,000 requests.</figcaption>
+</figure>
+<p>Figure 5 shows that request sizes cluster at a few fixed values (around 4, 8, 16, 32 and 64 KiB) rather than spreading continuously. In this sample, response time does not rise steadily with request size: 4 KiB reads range from under 0.5 ms to almost 19 ms. The clearest difference is for writes, where those below about 32 KiB are mostly under 1 ms, while writes near 64 KiB mostly fall between roughly 2 and 6 ms. Request size alone therefore does not explain latency, and with only 5,000 sampled points this conclusion should be treated cautiously.</p>
+
+<h3>4.3 Access patterns</h3>
+<div class="scroll"><table>
+<caption><b>Table 2.</b> Access-pattern statistics (all data).</caption>
+<tr><th>Metric</th><th>Value</th></tr>
+<tr><td>Strictly sequential accesses</td><td>18.13%</td></tr>
+<tr><td>Offset difference between consecutive requests: median</td><td>64 KiB</td></tr>
+<tr><td>Offset difference: 75th percentile</td><td>within 184 KiB</td></tr>
+<tr><td>Offset difference: mean</td><td>about 2.85 GB (inflated by a few long jumps)</td></tr>
+</table></div>
+<figure>
+<iframe src="assets/chart_6.html" title="Figure 6 access trajectory" loading="lazy"></iframe>
+<figcaption><b>Figure 6.</b> Access trajectory: disk offset (bytes) over time, earliest 2,000 requests. Diagonal runs suggest sequential access; scattered dots indicate jumps.</figcaption>
+</figure>
+<figure>
+<iframe src="assets/chart_7.html" title="Figure 7 offset difference distribution" loading="lazy"></iframe>
+<figcaption><b>Figure 7.</b> Distribution of offset differences between consecutive requests (x-axis: log10 of bytes; zero differences excluded; sample of 10,000 requests).</figcaption>
+</figure>
+<p style="font-size:.9rem;color:var(--mute)">All interactive charts can also be browsed on the <a href="assets/ChartCollections.html">chart collection page</a>.</p>
+</section>
+
+<section id="discussion">
+<h2><span class="n">5</span>Discussion</h2>
+<h3>5.1 Read-heavy traffic and tail latency</h3>
+<p>Reads account for 94.82% of requests and have a median of only about 0.1 ms, far below typical mechanical-disk seek times. This hints that many requests may be served by a storage controller or array cache rather than the platters. The trace records block-layer requests, however, so it cannot show whether a request hit a cache; this is a plausible hypothesis, not an established result. Read p99 is 9.374 ms and the maximum is 175.374 ms, orders of magnitude above the median, which is the kind of tail expected when some requests must actually reach the disk. This is why latency should be reported with high percentiles rather than the mean alone.</p>
+<h3>5.2 Locality and I/O handling</h3>
+<p>Only 18.13% of requests are strictly sequential, yet the median offset difference is 64 KiB and 75% of differences fall within 184 KiB. Most accesses are therefore not perfectly contiguous but remain close together, which indicates some spatial locality. That pattern benefits OS read-ahead, caching and I/O scheduling (request merging and reordering). The mean difference of about 2.85 GB reflects a few long jumps, so medians and percentiles describe such skewed data better.</p>
+<h3>5.3 Limitations</h3>
+<ul>
+<li>One host, one volume and about 7 days: results cannot be generalised to the whole dataset or to other systems.</li>
+<li>The trace comes from 2007 server hardware; modern SSD or NVMe behaviour may differ.</li>
+<li>The sequential definition is strict (the offset must follow the previous request exactly). Interleaved requests from several processes can hide real sequential streams and understate sequentiality.</li>
+<li>Figures 2 to 7 use samples or only the start of the trace and are illustrative. Conclusions rely on the full-data tables.</li>
+<li>No process-level or file-level information is available, so we cannot say which application or file-system behaviour produced a request.</li>
+<li>No I/O-scheduling simulation was performed.</li>
+</ul>
+</section>
+
+<section id="conclusion">
+<h2><span class="n">6</span>Conclusion</h2>
+<ul class="big">
+<li>The volume is read-dominated (94.82%) and request sizes are small (median 4 KiB).</li>
+<li>Reads have lower median and p95 latency, but higher p99 and maximum than writes: the latency distribution has a pronounced tail (RQ1).</li>
+<li>Request size shows no clear monotonic relation to response time; only writes near 64 KiB look slower than small writes (RQ2).</li>
+<li>Strictly sequential access is only 18.13%, but consecutive requests are usually close together, indicating spatial locality (RQ3).</li>
+<li>Lesson: evaluate storage performance with medians and high percentiles, and state the data scope and metric definitions clearly.</li>
+</ul>
+</section>
+
+<section id="refs">
+<h2><span class="n">7</span>References and Reproducibility</h2>
+<h3>References</h3>
+<ul>
+<li>MSR Cambridge Block I/O Traces, <a href="https://iotta.snia.org/traces/block-io/388">SNIA IOTTA Repository</a>.</li>
+<li>D. Narayanan, A. Donnelly, A. Rowstron. <em>Write Off-Loading: Practical Power Management for Enterprise Storage.</em> FAST '08. <a href="https://www.usenix.org/legacy/event/fast08/tech/full_papers/narayanan/narayanan.pdf">PDF</a></li>
+<li>Format reference: <a href="https://github.com/cacheMon/cache_dataset">cacheMon/cache_dataset</a></li>
+</ul>
+<h3>Code and how to reproduce</h3>
+<p>Source code: <a href="https://github.com/cyancheng95/block-I-O-respond-project-team4">GitHub repository</a>.</p>
+<ol>
+<li>Download the data from SNIA IOTTA, unzip it, and place <code>CAM-02-SRV-lvm3.csv</code> in <code>tutorials/</code>.</li>
+<li>Install the packages (Python 3.11):<pre>py -m pip install pandas plotly</pre></li>
+<li>From the repository root, run in order:<pre>py tutorials/0_checkdataset.py
+py tutorials/1_drawthepicture.py
+py tutorials/2_ResponseTime-Investigation.py
+py tutorials/3_Storage-Access-Patterns.py</pre></li>
+<li>Charts are written to <code>assets/chart_1.html</code> through <code>chart_7.html</code>.</li>
+</ol>
+</section>
+
+<section id="contrib">
+<h2><span class="n">8</span>Individual Contributions</h2>
+<div class="scroll"><table>
+<tr><th>Member</th><th>Contribution</th></tr>
+<tr><td><span class="todo">[TODO]</span></td><td><span class="todo">[TODO] e.g. data preprocessing and Task 1</span></td></tr>
+<tr><td><span class="todo">[TODO]</span></td><td><span class="todo">[TODO]</span></td></tr>
+<tr><td><span class="todo">[TODO]</span></td><td><span class="todo">[TODO] e.g. website</span></td></tr>
+</table></div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Operating Systems final project · Data: MSR Cambridge Block I/O Traces (SNIA IOTTA) · For course use only.</div></footer>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var pages=Array.prototype.slice.call(document.querySelectorAll('main > section'));
+  var links=Array.prototype.slice.call(document.querySelectorAll('nav a'));
+  var pager=document.createElement('div');
+  pager.className='pager';
+  document.querySelector('main').appendChild(pager);
+  function title(p){return p.querySelector('h2').textContent.replace(/^\d+/,'');}
+  function show(){
+    var id=location.hash.slice(1), i=0;
+    pages.forEach(function(p,k){if(p.id===id)i=k;});
+    pages.forEach(function(p,k){p.classList.toggle('active',k===i);});
+    links.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+pages[i].id);});
+    var prev=pages[i-1],next=pages[i+1];
+    pager.innerHTML=(prev?'<a href="#'+prev.id+'">← '+title(prev)+'</a>':'<span></span>')+
+      (next?'<a href="#'+next.id+'">'+title(next)+' →</a>':'');
+    var top=document.querySelector('nav').offsetTop;
+    if(window.scrollY>top)window.scrollTo(0,top);
+  }
+  window.addEventListener('hashchange',show);
+  show();
+})();
+</script>
+</body>
+</html>
