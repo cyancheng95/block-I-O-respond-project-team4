@@ -1,8 +1,5 @@
 # 磁碟 I/O 分析：MSR Cambridge Block I/O Traces
 
-網站首頁:
-https://cyancheng95.github.io/block-I-O-respond-project-team4/
-
 完整報告:
 https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/index.html
 
