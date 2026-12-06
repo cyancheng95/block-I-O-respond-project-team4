@@ -3,6 +3,9 @@
 網站首頁:
 https://cyancheng95.github.io/block-I-O-respond-project-team4/
 
+完整報告:
+https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/index.html
+
 > 【待填】課程名稱、組員、指導老師
 
 ## 專案簡介
