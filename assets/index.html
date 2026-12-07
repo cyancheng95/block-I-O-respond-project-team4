@@ -127,7 +127,7 @@ main>section:not(:first-child){margin-top:48px}
 </table></div>
 <p>As required, the raw trace is not stored in this repository; download it from the source above.</p>
 <h3>Data dictionary</h3>
-<p>The CSV has no header row. Columns appear in this order (full table: <a href="assets/MSR_欄位單位對照表.xlsx">unit reference spreadsheet</a>):</p>
+<p>The CSV has no header row. Columns appear in this order (full table: <a href="MSR_欄位單位對照表.xlsx">unit reference spreadsheet</a>):</p>
 <div class="scroll"><table>
 <tr><th>Field</th><th>Meaning</th><th>Original unit</th><th>Converted to</th></tr>
 <tr><td>Timestamp</td><td>Time the I/O was issued</td><td>Windows filetime (100 ns since 1601-01-01)</td><td>datetime (UTC)</td></tr>
@@ -163,15 +163,15 @@ main>section:not(:first-child){margin-top:48px}
 
 <h3>4.1 Read/write workload</h3>
 <figure>
-<iframe src="assets/chart_1.html" title="Figure 1 read write ratio" loading="lazy"></iframe>
+<iframe src="chart_1.html" title="Figure 1 read write ratio" loading="lazy"></iframe>
 <figcaption><b>Figure 1.</b> Number of read and write requests (all 2,244,644 requests). Reads make up 94.82%, writes 5.18%: this volume is read-dominated.</figcaption>
 </figure>
 <figure>
-<iframe src="assets/chart_2.html" title="Figure 2 request size distribution" loading="lazy"></iframe>
+<iframe src="chart_2.html" title="Figure 2 request size distribution" loading="lazy"></iframe>
 <figcaption><b>Figure 2.</b> Request-size distribution (bytes; sample of up to 100,000 requests). The median is 4 KiB and the maximum 512 KiB; most requests are small.</figcaption>
 </figure>
 <figure>
-<iframe src="assets/chart_3.html" title="Figure 3 response time series" loading="lazy"></iframe>
+<iframe src="chart_3.html" title="Figure 3 response time series" loading="lazy"></iframe>
 <figcaption><b>Figure 3.</b> Response time over time (ms; only the earliest 1,000 requests). This covers a short window at the start of the trace and does not represent the whole week.</figcaption>
 </figure>
 
@@ -184,11 +184,11 @@ main>section:not(:first-child){margin-top:48px}
 </table></div>
 <p>Reads have a lower median and p95 than writes, but a higher p99 and maximum, so a small number of reads suffer very long tail latency. The slowest write took only 7.542 ms.</p>
 <figure>
-<iframe src="assets/chart_4.html" title="Figure 4 latency box plot" loading="lazy"></iframe>
+<iframe src="chart_4.html" title="Figure 4 latency box plot" loading="lazy"></iframe>
 <figcaption><b>Figure 4.</b> Read vs. write response-time box plot (ms, log-scale axis, sample of 100,000 requests).</figcaption>
 </figure>
 <figure>
-<iframe src="assets/chart_5.html" title="Figure 5 size vs response time" loading="lazy"></iframe>
+<iframe src="chart_5.html" title="Figure 5 size vs response time" loading="lazy"></iframe>
 <figcaption><b>Figure 5.</b> Request size (bytes) versus response time (ms), sample of 5,000 requests.</figcaption>
 </figure>
 <p>Figure 5 shows that request sizes cluster at a few fixed values (around 4, 8, 16, 32 and 64 KiB) rather than spreading continuously. In this sample, response time does not rise steadily with request size: 4 KiB reads range from under 0.5 ms to almost 19 ms. The clearest difference is for writes, where those below about 32 KiB are mostly under 1 ms, while writes near 64 KiB mostly fall between roughly 2 and 6 ms. Request size alone therefore does not explain latency, and with only 5,000 sampled points this conclusion should be treated cautiously.</p>
@@ -203,14 +203,14 @@ main>section:not(:first-child){margin-top:48px}
 <tr><td>Offset difference: mean</td><td>about 2.85 GB (inflated by a few long jumps)</td></tr>
 </table></div>
 <figure>
-<iframe src="assets/chart_6.html" title="Figure 6 access trajectory" loading="lazy"></iframe>
+<iframe src="chart_6.html" title="Figure 6 access trajectory" loading="lazy"></iframe>
 <figcaption><b>Figure 6.</b> Access trajectory: disk offset (bytes) over time, earliest 2,000 requests. Diagonal runs suggest sequential access; scattered dots indicate jumps.</figcaption>
 </figure>
 <figure>
-<iframe src="assets/chart_7.html" title="Figure 7 offset difference distribution" loading="lazy"></iframe>
+<iframe src="chart_7.html" title="Figure 7 offset difference distribution" loading="lazy"></iframe>
 <figcaption><b>Figure 7.</b> Distribution of offset differences between consecutive requests (x-axis: log10 of bytes; zero differences excluded; sample of 10,000 requests).</figcaption>
 </figure>
-<p style="font-size:.9rem;color:var(--mute)">All interactive charts can also be browsed on the <a href="assets/ChartCollections.html">chart collection page</a>.</p>
+<p style="font-size:.9rem;color:var(--mute)">All interactive charts can also be browsed on the <a href="ChartCollections.html">chart collection page</a>.</p>
 </section>
 
 <section id="discussion">
