@@ -1,65 +1,65 @@
-# 磁碟 I/O 分析：MSR Cambridge Block I/O Traces
+# Disk I/O Analysis: MSR Cambridge Block I/O Traces
 
-完整報告:
+Full report:
 https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/index.html
 
-> **課程**：作業系統（Operating Systems）｜**指導老師**：法沙可（Prof. Isack Farady）｜**第 4 組・主題 3**
+> **Course**: Operating Systems | **Instructor**: 法沙可 (Prof. Isack Farady) | **Group 4 · Topic 3**
 >
-> **組員**：鄭心田（1140316）、林璇（1140323）、游閔云（1140325）、陳韋廷（1140328）、梁伊岑（1140336）、呂飛霏（1140359）
+> **Members**: 鄭心田 (1140316), 林璇 (1140323), 游閔云 (1140325), 陳韋廷 (1140328), 梁伊岑 (1140336), 呂飛霏 (1140359)
 
-## 分工
+## Division of Work
 
-| 工作 | 組員 |
+| Task | Members |
 |---|---|
-| 跑程式碼、產出圖表 | 梁伊岑、鄭心田 |
-| 架設網站 | 陳韋廷、呂飛霏 |
-| 撰寫講稿 | 游閔云、林璇 |
+| Running code and generating charts | 梁伊岑, 鄭心田 |
+| Building the website | 陳韋廷, 呂飛霏 |
+| Writing the presentation script | 游閔云, 林璇 |
 
-## 專案簡介
+## Project Overview
 
-本專案分析 MSR Cambridge Block I/O Traces 的磁碟 I/O 行為，包含讀寫比例、請求大小、回應時間與存取局部性。分析圖表以 Plotly 互動式 HTML 呈現。
+This project analyzes disk I/O behavior in the MSR Cambridge Block I/O Traces, including the read/write ratio, request size, response time, and access locality. The charts are presented as interactive Plotly HTML files.
 
-**研究問題**：【待填】
+**Research question**: [TBD]
 
-## 資料集摘要
+## Dataset Summary
 
-| 項目 | 內容 |
+| Item | Details |
 |---|---|
-| 資料集 | MSR Cambridge Block I/O Traces（完整資料集為 13 台伺服器、36 個磁碟區） |
-| 本專案使用 | `CAM-02-SRV-lvm3.csv`（主機 `proj`，磁碟 3） |
-| 請求數 | 2,244,644 |
-| 讀 / 寫 | 2,128,303（94.82%）/ 116,341（5.18%） |
-| 時間範圍 | 2007-02-22 17:00 至 2007-03-01 16:59（UTC），約 7 天 |
-| 請求大小 | 中位數 4 KiB，平均約 9.7 KiB，最大 512 KiB |
+| Dataset | MSR Cambridge Block I/O Traces (the full dataset covers 13 servers and 36 volumes) |
+| Used in this project | `CAM-02-SRV-lvm3.csv` (host `proj`, disk 3) |
+| Number of requests | 2,244,644 |
+| Reads / Writes | 2,128,303 (94.82%) / 116,341 (5.18%) |
+| Time range | 2007-02-22 17:00 to 2007-03-01 16:59 (UTC), about 7 days |
+| Request size | Median 4 KiB, mean about 9.7 KiB, max 512 KiB |
 
-## 欄位格式
+## Field Format
 
-CSV **沒有標題列**，欄位順序如下：
+The CSV has **no header row**. The columns are in this order:
 
-| 欄位 | 說明 | 原始單位 | 分析時轉換 |
+| Field | Description | Original unit | Converted to |
 |---|---|---|---|
-| Timestamp | I/O 發出時間 | Windows filetime（100 ns，自 1601-01-01 起） | datetime（UTC） |
-| Hostname | 主機名稱 | 文字 | — |
-| DiskNumber | 邏輯磁碟編號 | 整數 | — |
-| Type | Read 或 Write | 文字 | — |
-| Offset | 起始位置 | bytes | — |
-| Size | 傳輸大小 | bytes | — |
-| ResponseTime | I/O 完成時間 | 100 ns | ms |
+| Timestamp | Time the I/O was issued | Windows filetime (100 ns since 1601-01-01) | datetime (UTC) |
+| Hostname | Host name | Text | — |
+| DiskNumber | Logical disk number | Integer | — |
+| Type | Read or Write | Text | — |
+| Offset | Starting offset | bytes | — |
+| Size | Transfer size | bytes | — |
+| ResponseTime | Time to complete the I/O | 100 ns | ms |
 
-完整對照表：[MSR_欄位單位對照表.xlsx](assets/MSR_欄位單位對照表.xlsx)
+Full field and unit reference: [MSR_欄位單位對照表.xlsx](assets/MSR_欄位單位對照表.xlsx)
 
-## 下載
+## Download
 
-資料檔不放在本 repo，請至 [SNIA IOTTA Repository](https://iotta.snia.org/traces/block-io/388) 下載。
+The data files are not included in this repo. Download them from the [SNIA IOTTA Repository](https://iotta.snia.org/traces/block-io/388).
 
-## 使用方式
+## Usage
 
-1. 下載資料並解壓縮，將 `CAM-02-SRV-lvm3.csv` 放入 `tutorials/`。
-2. 安裝套件（Python 3.11）：
+1. Download and extract the data, then place `CAM-02-SRV-lvm3.csv` in `tutorials/`.
+2. Install the packages (Python 3.11):
    ```
    py -m pip install pandas plotly
    ```
-3. 在 repo 根目錄依序執行：
+3. From the repo root, run in order:
    ```
    py tutorials/0_checkdataset.py
    py tutorials/1_drawthepicture.py
@@ -67,50 +67,50 @@ CSV **沒有標題列**，欄位順序如下：
    py tutorials/3_Storage-Access-Patterns.py
    ```
 
-| 程式 | 內容 | 輸出 |
+| Script | Contents | Output |
 |---|---|---|
-| `0_checkdataset.py` | 檢查筆數、時間範圍、基本統計 | 終端機文字 |
-| `1_drawthepicture.py` | 讀寫比例、請求大小、回應時間序列 | `chart_1`～`chart_3` |
-| `2_ResponseTime-Investigation.py` | 回應時間分析 | `chart_4`、`chart_5` |
-| `3_Storage-Access-Patterns.py` | 存取模式分析 | `chart_6`、`chart_7` |
+| `0_checkdataset.py` | Checks record count, time range, and basic statistics | Terminal text |
+| `1_drawthepicture.py` | Read/write ratio, request size, response time series | `chart_1`–`chart_3` |
+| `2_ResponseTime-Investigation.py` | Response time analysis | `chart_4`, `chart_5` |
+| `3_Storage-Access-Patterns.py` | Access pattern analysis | `chart_6`, `chart_7` |
 
-圖表存於 `assets/`，下載後以瀏覽器開啟。部分圖表使用抽樣資料。
+Charts are saved in `assets/`; download them and open in a browser. Some charts use sampled data.
 
 
 https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/ChartCollections.html
 
 
 
-## 分析結果
+## Results
 
-### 回應時間（ms）
+### Response Time (ms)
 
-| 類型 | 中位數 | 平均 | p95 | p99 | 最大值 |
+| Type | Median | Mean | p95 | p99 | Max |
 |---|---|---|---|---|---|
 | Read | 0.106 | 0.484 | 1.309 | 9.374 | 175.374 |
 | Write | 0.194 | 0.582 | 4.570 | 6.059 | 7.542 |
 
-讀取的中位數與 p95 低於寫入，但 p99 與最大值高於寫入，顯示少數讀取請求有明顯的長尾延遲。
+Reads have a lower median and p95 than writes, but a higher p99 and maximum, showing a clear long-tail latency in a small number of read requests.
 
-### 存取模式
+### Access Patterns
 
-- 完全循序存取比例：18.13%
-- 相鄰請求 Offset 差值：中位數 64 KiB，75% 在 184 KiB 以內，顯示一定的空間局部性
-- 平均差值約 2.85 GB，受少數長距離跳躍影響
+- Fully sequential access: 18.13%
+- Offset difference between consecutive requests: median 64 KiB, 75% within 184 KiB, indicating some spatial locality
+- Mean difference is about 2.85 GB, skewed by a few long-distance jumps
 
-以上結果僅代表本專案使用的單一磁碟，不能推論到整個資料集。
+These results represent only the single disk used in this project and cannot be generalized to the whole dataset.
 
-## 專案結構
+## Project Structure
 
 ```
 .
 ├── README.md
 ├── .gitignore
-├── assets/       # 圖表與欄位對照表
-└── tutorials/    # 分析程式（資料檔只放本機）
+├── assets/       # Charts and field reference table
+└── tutorials/    # Analysis scripts (data files kept locally only)
 ```
 
-## 參考資料
+## References
 
 - Narayanan, D., Donnelly, A., Rowstron, A. *Write Off-Loading: Practical Power Management for Enterprise Storage.* FAST '08. [PDF](https://www.usenix.org/legacy/event/fast08/tech/full_papers/narayanan/narayanan.pdf)
-- 格式參考：[cacheMon/cache_dataset](https://github.com/cacheMon/cache_dataset)
+- Format reference: [cacheMon/cache_dataset](https://github.com/cacheMon/cache_dataset)
