@@ -77,12 +77,13 @@ fig_day = go.Figure()
 fig_day.add_trace(go.Bar(name="Read", x=labels, y=daily["reads"].tolist(), marker_color="#4C78A8"))
 fig_day.add_trace(go.Bar(name="Write", x=labels, y=daily["writes"].tolist(), marker_color="#E45756"))
 fig_day.update_layout(
-    title=f"Read vs Write Requests per Day (most writes: {top_write_date})",
+    title=dict(text=f"Read vs Write Requests per Day (most writes: {top_write_date})", y=0.96, yanchor="top"),
+    margin=dict(t=130),  # 上方留空間放按鈕，避免壓到標題
     barmode="group",
     xaxis_title=f"Date / weekday / hours of trace covered (days split in UTC{TZ_HOURS:+d})",
     yaxis_title="Requests per day",
     updatemenus=[dict(
-        type="buttons", direction="right", x=0, xanchor="left", y=1.18, yanchor="top",
+        type="buttons", direction="right", x=0, xanchor="left", y=1.02, yanchor="bottom",
         buttons=[
             dict(label="Requests per day", method="update",
                  args=[{"y": [daily["reads"].tolist(), daily["writes"].tolist()]},
