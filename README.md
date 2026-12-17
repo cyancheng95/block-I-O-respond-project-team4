@@ -19,7 +19,13 @@ https://cyancheng95.github.io/block-I-O-respond-project-team4/assets/index.html
 
 This project analyzes disk I/O behavior in the MSR Cambridge Block I/O Traces, including the read/write ratio, request size, response time, and access locality. The charts are presented as interactive Plotly HTML files.
 
-**Research question**: [TBD]
+**Research questions**:
+
+1. Do read and write response-time distributions differ? (median, p95, p99 and maximum)
+2. Is there a clear relationship between request size and response time?
+3. Is access mostly sequential or scattered, and do offset differences between consecutive requests show spatial locality?
+
+The project also looks at when requests happen: on which day writes are most frequent (Figures 8 and 9).
 
 ## Dataset Summary
 
@@ -65,6 +71,7 @@ The data files are not included in this repo. Download them from the [SNIA IOTTA
    py tutorials/1_drawthepicture.py
    py tutorials/2_ResponseTime-Investigation.py
    py tutorials/3_Storage-Access-Patterns.py
+   py tutorials/4_Write-Read-By-Day.py
    ```
 
 | Script | Contents | Output |
@@ -73,6 +80,7 @@ The data files are not included in this repo. Download them from the [SNIA IOTTA
 | `1_drawthepicture.py` | Read/write ratio, request size, response time series | `chart_1`–`chart_3` |
 | `2_ResponseTime-Investigation.py` | Response time analysis | `chart_4`, `chart_5` |
 | `3_Storage-Access-Patterns.py` | Access pattern analysis | `chart_6`, `chart_7` |
+| `4_Write-Read-By-Day.py` | Read/write requests per UTC day and per hour (`TZ_HOURS` sets the time zone) | `chart_8`, `chart_9`, terminal text |
 
 Charts are saved in `assets/`; download them and open in a browser. Some charts use sampled data.
 
@@ -99,6 +107,21 @@ Reads have a lower median and p95 than writes, but a higher p99 and maximum, sho
 - Mean difference is about 2.85 GB, skewed by a few long-distance jumps
 
 These results represent only the single disk used in this project and cannot be generalized to the whole dataset.
+
+### Requests per Day (UTC)
+
+| Date | Weekday | Hours covered | Writes | Writes per hour | Reads |
+|---|---|---|---|---|---|
+| 2007-02-22 | Thu | 7 | 1,872 | 267 | 1,926 |
+| 2007-02-23 | Fri | 24 | 16,041 | 668 | 603,031 |
+| 2007-02-24 | Sat | 24 | 186 | 8 | 8,035 |
+| 2007-02-25 | Sun | 24 | 87 | 4 | 7,244 |
+| **2007-02-26** | **Mon** | 24 | **44,728** | **1,864** | 164,431 |
+| 2007-02-27 | Tue | 24 | 26,543 | 1,106 | 66,701 |
+| 2007-02-28 | Wed | 24 | 16,057 | 669 | 1,250,541 |
+| 2007-03-01 | Thu | 17 | 10,827 | 637 | 26,394 |
+
+Writes were most frequent on 2007-02-26 (Monday): 44,728 writes, 38.4% of all writes. Reads peaked on 2007-02-28 (1,250,541 reads, 58.8% of all reads). The first and last day cover only 7 and 17 hours of the trace, so the per-hour average is the fairer comparison; the weekend has almost no writes.
 
 ## Project Structure
 
