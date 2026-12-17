@@ -1,44 +1,44 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>磁碟 I/O 分析</title>
+<title>Disk I/O Analysis</title>
 <style>
 body{font-family:system-ui,sans-serif;max-width:1100px;margin:0 auto;padding:16px;background:#fff;color:#222}
 iframe{width:100%;height:520px;border:1px solid #ddd}
 </style>
 </head>
 <body>
-<h1>磁碟 I/O 分析：MSR Cambridge Block I/O Traces</h1>
-<p>資料：proj 伺服器磁碟 3。部分圖表使用抽樣資料。圖表較大，載入需要一些時間。<br>
-<a href="https://github.com/cyancheng95/block-I-O-respond-project-team4">GitHub 原始碼與分析說明</a></p>
-<h2>1. 讀寫比例</h2>
-<iframe src="chart_1.html" title="讀寫比例" loading="lazy"></iframe>
-<p><a href="chart_1.html">單獨開啟</a></p>
-<h2>2. 請求大小分佈</h2>
-<iframe src="chart_2.html" title="請求大小分佈" loading="lazy"></iframe>
-<p><a href="chart_2.html">單獨開啟</a></p>
-<h2>3. 回應時間序列</h2>
-<iframe src="chart_3.html" title="回應時間序列" loading="lazy"></iframe>
-<p><a href="chart_3.html">單獨開啟</a></p>
-<h2>4. 讀寫回應時間盒鬚圖</h2>
-<iframe src="chart_4.html" title="讀寫回應時間盒鬚圖" loading="lazy"></iframe>
-<p><a href="chart_4.html">單獨開啟</a></p>
-<h2>5. 請求大小與回應時間</h2>
-<iframe src="chart_5.html" title="請求大小與回應時間" loading="lazy"></iframe>
-<p><a href="chart_5.html">單獨開啟</a></p>
-<h2>6. 存取位置軌跡</h2>
-<iframe src="chart_6.html" title="存取位置軌跡" loading="lazy"></iframe>
-<p><a href="chart_6.html">單獨開啟</a></p>
-<h2>7. Offset 差值分佈</h2>
-<iframe src="chart_7.html" title="Offset 差值分佈" loading="lazy"></iframe>
-<p><a href="chart_7.html">單獨開啟</a></p>
-<h2>8. 每天的讀寫請求數</h2>
-<iframe src="chart_8.html" title="每天的讀寫請求數" loading="lazy"></iframe>
-<p><a href="chart_8.html">單獨開啟</a></p>
-<h2>9. 每小時的讀寫請求數</h2>
-<iframe src="chart_9.html" title="每小時的讀寫請求數" loading="lazy"></iframe>
-<p><a href="chart_9.html">單獨開啟</a></p>
+<h1>Disk I/O Analysis: MSR Cambridge Block I/O Traces</h1>
+<p>Data: host <code>proj</code>, disk 3. Some charts use sampled data. The charts are large, so they may take a moment to load.<br>
+<a href="https://github.com/cyancheng95/block-I-O-respond-project-team4">Source code and analysis notes on GitHub</a></p>
+<h2>1. Read/write ratio</h2>
+<iframe src="chart_1.html" title="Read/write ratio" loading="lazy"></iframe>
+<p><a href="chart_1.html">Open on its own</a></p>
+<h2>2. Request size distribution</h2>
+<iframe src="chart_2.html" title="Request size distribution" loading="lazy"></iframe>
+<p><a href="chart_2.html">Open on its own</a></p>
+<h2>3. Response time series</h2>
+<iframe src="chart_3.html" title="Response time series" loading="lazy"></iframe>
+<p><a href="chart_3.html">Open on its own</a></p>
+<h2>4. Read vs. write response-time box plot</h2>
+<iframe src="chart_4.html" title="Read vs. write response-time box plot" loading="lazy"></iframe>
+<p><a href="chart_4.html">Open on its own</a></p>
+<h2>5. Request size vs. response time</h2>
+<iframe src="chart_5.html" title="Request size vs. response time" loading="lazy"></iframe>
+<p><a href="chart_5.html">Open on its own</a></p>
+<h2>6. Access trajectory (offset over time)</h2>
+<iframe src="chart_6.html" title="Access trajectory (offset over time)" loading="lazy"></iframe>
+<p><a href="chart_6.html">Open on its own</a></p>
+<h2>7. Offset difference distribution</h2>
+<iframe src="chart_7.html" title="Offset difference distribution" loading="lazy"></iframe>
+<p><a href="chart_7.html">Open on its own</a></p>
+<h2>8. Read and write requests per day</h2>
+<iframe src="chart_8.html" title="Read and write requests per day" loading="lazy"></iframe>
+<p><a href="chart_8.html">Open on its own</a></p>
+<h2>9. Read and write requests per hour</h2>
+<iframe src="chart_9.html" title="Read and write requests per hour" loading="lazy"></iframe>
+<p><a href="chart_9.html">Open on its own</a></p>
 </body>
 </html>
