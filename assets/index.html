@@ -143,6 +143,7 @@ main>section:not(:first-child){margin-top:48px}
 <li>Loaded with pandas, assigning the column names manually.</li>
 <li>Time: <code>(Timestamp − 116444736000000000) // 10</code> gives microseconds, converted to a UTC datetime.</li>
 <li>Response time: <code>ResponseTime / 10,000</code> gives milliseconds.</li>
+<li>Daily counts (<code>4_Write-Read-By-Day.py</code>): days are split at UTC midnight (<code>TZ_HOURS = 0</code>). The first and last day are partial (7 and 17 hours), so the hours covered and the average per hour are computed as well.</li>
 <li>To keep the HTML charts small, some figures use samples (stated in each caption). The summary tables use all data.</li>
 </ul>
 </section>
@@ -154,6 +155,7 @@ main>section:not(:first-child){margin-top:48px}
 <li><b>Read/write workload</b> (<code>1_drawthepicture.py</code>): read/write ratio, request-size distribution, response-time series.</li>
 <li><b>Response-time investigation</b> (<code>2_ResponseTime-Investigation.py</code>): median, mean, p95, p99 and maximum grouped by read/write, plus a box plot and a size-versus-latency scatter plot. Medians and high percentiles are used because the latency distribution has a long tail that inflates the mean.</li>
 <li><b>Access patterns</b> (<code>3_Storage-Access-Patterns.py</code>): requests are sorted by time and the absolute offset difference between consecutive requests is computed. A request is counted as strictly sequential when its offset equals the previous request's offset plus its size.</li>
+<li><b>Requests over time</b> (<code>4_Write-Read-By-Day.py</code>): read and write requests are counted per hour and per UTC day. Because the first and last day are partial, the hours covered and the average requests per hour are also reported. All data are used, not a sample.</li>
 </ol>
 <p>Tools: Python 3.11, pandas, Plotly. Charts are interactive HTML.</p>
 </section>
@@ -210,6 +212,31 @@ main>section:not(:first-child){margin-top:48px}
 <iframe src="chart_7.html" title="Figure 7 offset difference distribution" loading="lazy"></iframe>
 <figcaption><b>Figure 7.</b> Distribution of offset differences between consecutive requests (x-axis: log10 of bytes; zero differences excluded; sample of 10,000 requests).</figcaption>
 </figure>
+<h3>4.4 Requests over time</h3>
+<p>Figures 8 and 9 count read and write requests per UTC calendar day and per hour. The first and last day cover only 7 and 17 hours of the trace, so the <em>Average per hour</em> button in Figure 8 gives a fairer day-to-day comparison. Clicking <em>Read</em> in the legend hides the reads, which makes the much smaller write bars easier to compare.</p>
+<div class="scroll"><table>
+<caption><b>Table 3.</b> Requests per UTC day (all data).</caption>
+<tr><th>Date</th><th>Weekday</th><th>Hours covered</th><th>Writes</th><th>Writes per hour</th><th>Reads</th></tr>
+<tr><td>2007-02-22</td><td>Thu</td><td>7</td><td>1,872</td><td>267</td><td>1,926</td></tr>
+<tr><td>2007-02-23</td><td>Fri</td><td>24</td><td>16,041</td><td>668</td><td>603,031</td></tr>
+<tr><td>2007-02-24</td><td>Sat</td><td>24</td><td>186</td><td>8</td><td>8,035</td></tr>
+<tr><td>2007-02-25</td><td>Sun</td><td>24</td><td>87</td><td>4</td><td>7,244</td></tr>
+<tr><td><b>2007-02-26</b></td><td><b>Mon</b></td><td>24</td><td><b>44,728</b></td><td><b>1,864</b></td><td>164,431</td></tr>
+<tr><td>2007-02-27</td><td>Tue</td><td>24</td><td>26,543</td><td>1,106</td><td>66,701</td></tr>
+<tr><td>2007-02-28</td><td>Wed</td><td>24</td><td>16,057</td><td>669</td><td>1,250,541</td></tr>
+<tr><td>2007-03-01</td><td>Thu</td><td>17</td><td>10,827</td><td>637</td><td>26,394</td></tr>
+<tr><td><b>Total</b></td><td></td><td>168</td><td><b>116,341</b></td><td></td><td><b>2,128,303</b></td></tr>
+</table></div>
+<figure>
+<iframe src="chart_8.html" title="Figure 8 read write requests per day" loading="lazy"></iframe>
+<figcaption><b>Figure 8.</b> Read and write requests per UTC day (all data). Use the buttons to switch between daily totals and the average per hour, and click a legend entry to hide a series. Writes are highest on 2007-02-26.</figcaption>
+</figure>
+<figure>
+<iframe src="chart_9.html" title="Figure 9 read write requests per hour" loading="lazy"></iframe>
+<figcaption><b>Figure 9.</b> Read and write requests per hour over the whole trace (all data). Drag the slider below the chart to zoom into a time range.</figcaption>
+</figure>
+<p>Writes were most frequent on Monday 2007-02-26: 44,728 writes, 38.4% of all writes and about 1,864 per hour. This is also the highest hourly average, so the result does not depend on the partial first and last day. On that day the writes were concentrated in three hours (09:00, 15:00 and 16:00 UTC), which together make up 67.7% of the day's writes; the busiest hour, 16:00, had 11,783 writes. Saturday and Sunday had almost no writes (186 and 87). Reads behave differently: 58.8% of all reads (1,250,541) occurred on Wednesday 2007-02-28, and four hours (05:00, 06:00, 08:00 and 10:00 UTC) account for about 79% of that day's reads. Reads on Friday 2007-02-23 are strikingly regular: five spikes of about 112,000 to 116,000 reads per hour occur at 03:00, 07:00, 11:00, 15:00 and 19:00 UTC, exactly four hours apart (Figure 9). The day with the most writes is therefore not the day with the most total requests.</p>
+
 <p style="font-size:.9rem;color:var(--mute)">All interactive charts can also be browsed on the <a href="ChartCollections.html">chart collection page</a>.</p>
 </section>
 
@@ -219,13 +246,16 @@ main>section:not(:first-child){margin-top:48px}
 <p>Reads account for 94.82% of requests and have a median of only about 0.1 ms, far below typical mechanical-disk seek times. This hints that many requests may be served by a storage controller or array cache rather than the platters. The trace records block-layer requests, however, so it cannot show whether a request hit a cache; this is a plausible hypothesis, not an established result. Read p99 is 9.374 ms and the maximum is 175.374 ms, orders of magnitude above the median, which is the kind of tail expected when some requests must actually reach the disk. This is why latency should be reported with high percentiles rather than the mean alone.</p>
 <h3>5.2 Locality and I/O handling</h3>
 <p>Only 18.13% of requests are strictly sequential, yet the median offset difference is 64 KiB and 75% of differences fall within 184 KiB. Most accesses are therefore not perfectly contiguous but remain close together, which indicates some spatial locality. That pattern benefits OS read-ahead, caching and I/O scheduling (request merging and reordering). The mean difference of about 2.85 GB reflects a few long jumps, so medians and percentiles describe such skewed data better.</p>
-<h3>5.3 Limitations</h3>
+<h3>5.3 Daily pattern of writes</h3>
+<p>Writes are almost absent at the weekend and concentrated in a few working-day hours, which looks like activity driven by people using the server rather than a constant background load. The reads show a different kind of pattern: on 2007-02-23 five spikes of similar size occur exactly four hours apart, which looks like a scheduled job, and the hundreds of thousands of reads in single hours on 2007-02-28 may come from a batch task such as a backup or a scan. The trace has no process-level or file-level information, so these explanations are hypotheses, not established results. With only one week of data we also cannot tell whether the weekday pattern repeats.</p>
+<h3>5.4 Limitations</h3>
 <ul>
 <li>One host, one volume and about 7 days: results cannot be generalised to the whole dataset or to other systems.</li>
 <li>The trace comes from 2007 server hardware; modern SSD or NVMe behaviour may differ.</li>
 <li>The sequential definition is strict (the offset must follow the previous request exactly). Interleaved requests from several processes can hide real sequential streams and understate sequentiality.</li>
 <li>Figures 2 to 7 use samples or only the start of the trace and are illustrative. Conclusions rely on the full-data tables.</li>
 <li>No process-level or file-level information is available, so we cannot say which application or file-system behaviour produced a request.</li>
+<li>Per-day counts use UTC calendar days; the first and last day are partial (7 and 17 hours), and a different time zone would move requests between days.</li>
 <li>No I/O-scheduling simulation was performed.</li>
 </ul>
 </section>
@@ -237,6 +267,7 @@ main>section:not(:first-child){margin-top:48px}
 <li>Reads have lower median and p95 latency, but higher p99 and maximum than writes: the latency distribution has a pronounced tail (RQ1).</li>
 <li>Request size shows no clear monotonic relation to response time; only writes near 64 KiB look slower than small writes (RQ2).</li>
 <li>Strictly sequential access is only 18.13%, but consecutive requests are usually close together, indicating spatial locality (RQ3).</li>
+<li>Writes are concentrated in time: 38.4% of all writes occurred on Monday 2007-02-26, while the weekend has almost none (Figures 8 and 9).</li>
 <li>Lesson: evaluate storage performance with medians and high percentiles, and state the data scope and metric definitions clearly.</li>
 </ul>
 </section>
@@ -257,8 +288,9 @@ main>section:not(:first-child){margin-top:48px}
 <li>From the repository root, run in order:<pre>py tutorials/0_checkdataset.py
 py tutorials/1_drawthepicture.py
 py tutorials/2_ResponseTime-Investigation.py
-py tutorials/3_Storage-Access-Patterns.py</pre></li>
-<li>Charts are written to <code>assets/chart_1.html</code> through <code>chart_7.html</code>.</li>
+py tutorials/3_Storage-Access-Patterns.py
+py tutorials/4_Write-Read-By-Day.py</pre></li>
+<li>Charts are written to <code>assets/chart_1.html</code> through <code>chart_9.html</code>.</li>
 </ol>
 </section>
 
